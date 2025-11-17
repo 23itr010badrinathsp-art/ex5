@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Survey App</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; text-align: center; }
+        #questionContainer { margin: 20px auto; max-width: 600px; }
+        #question { font-size: 18px; margin-bottom: 20px; }
+        #options { margin-bottom: 20px; }
+        #options input { margin-right: 10px; }
+        #answerInput { width: 100%; padding: 8px; margin-bottom: 20px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        #results { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Online Survey App</h1>
+    <p>Answer the random question below. Click "Next Question" to get another one.</p>
+    
+    <div id="questionContainer">
+        <div id="question"></div>
+        <div id="options"></div>
+        <input type="text" id="answerInput" placeholder="Your answer here" style="display: none;">
+        <button id="submitBtn">Submit Answer</button>
+        <button id="nextBtn" style="display: none;">Next Question</button>
+    </div>
+    
+    <div id="results"></div>
+    
+    <script>
+        // Sample questions array (mix of multiple choice and open-ended)
+        const questions = [
+            {
+                type: 'multiple-choice',
+                question: 'What is your favorite programming language?',
+                options: ['JavaScript', 'Python', 'Java', 'C++']
+            },
+            {
+                type: 'multiple-choice',
+                question: 'How often do you exercise?',
+                options: ['Daily', 'Weekly', 'Monthly', 'Never']
+            },
+            {
+                type: 'open-ended',
+                question: 'What is one skill you want to learn this year?'
+            },
+            {
+                type: 'multiple-choice',
+                question: 'What is your preferred work environment?',
+                options: ['Office', 'Remote', 'Hybrid', 'Freelance']
+            },
+            {
+                type: 'open-ended',
+                question: 'Describe your ideal vacation destination.'
+            },
+            {
+                type: 'multiple-choice',
+                question: 'How do you prefer to communicate?',
+                options: ['Email', 'Phone', 'Video Call', 'In-person']
+            }
+        ];
+
+        let currentQuestion = null;
+        let answers = JSON.parse(localStorage.getItem('surveyAnswers')) || [];
+
+        function loadRandomQuestion() {
+            const randomIndex = Math.floor(Math.random() * questions.length);
+            currentQuestion = questions[randomIndex];
+            
+            document.getElementById('question').textContent = currentQuestion.question;
+            document.getElementById('options').innerHTML = '';
+            document.getElementById('answerInput').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'inline';
+            document.getElementById('nextBtn').style.display = 'none';
+            
+            if (currentQuestion.type === 'multiple-choice') {
+                currentQuestion.options.forEach(option => {
+                    const label = document.createElement('label');
+                    label.innerHTML = `<input type="radio" name="option" value="${option}"> ${option}<br>`;
+                    document.getElementById('options').appendChild(label);
+                });
+            } else {
+                document.getElementById('answerInput').style.display = 'block';
+            }
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            let answer = '';
+            if (currentQuestion.type === 'multiple-choice') {
+                const selected = document.querySelector('input[name="option"]:checked');
+                if (!selected) {
+                    alert('Please select an option.');
+                    return;
+                }
+                answer = selected.value;
+            } else {
+                answer = document.getElementById('answerInput').value.trim();
+                if (!answer) {
+                    alert('Please provide an answer.');
+                    return;
+                }
+            }
+            
+            // Store answer
+            answers.push({ question: currentQuestion.question, answer: answer });
+            localStorage.setItem('surveyAnswers', JSON.stringify(answers));
+            
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'inline';
+            displayResults();
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', loadRandomQuestion);
+
+        function displayResults() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h2>Your Answers So Far:</h2>';
+            answers.forEach((ans, index) => {
+                resultsDiv.innerHTML += `<p><strong>Q${index + 1}:</strong> ${ans.question}<br><strong>A:</strong> ${ans.answer}</p>`;
+            });
+        }
+
+        // Load initial question
+        loadRandomQuestion();
+        displayResults();
+    </script>
+</body>
+</html>
